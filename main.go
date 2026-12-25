@@ -4,10 +4,11 @@ package main
 
 import (
 	"fmt"
+	"strings"
 	"time"
 )
 
-const GRID_WIDTH = 30
+const GRID_WIDTH = 80
 const GRID_HEIGHT = 30
 
 // right, down, left, top
@@ -56,7 +57,9 @@ func updateGrid(grid Grid, ant *Ant) {
 }
 
 func printGrid(grid Grid, ant *Ant) {
-	fmt.Print("\033[H") // Move cursor to top-left
+	var output strings.Builder
+
+	output.WriteString("\033[H") // Move cursor to top-left
 
 	reversed := false
 
@@ -66,31 +69,30 @@ func printGrid(grid Grid, ant *Ant) {
 
 			if !grid[i][j] && !reversed {
 				// reverse
-				fmt.Print("\033[7m")
+				output.WriteString("\033[7m")
 				reversed = true
 			} else if grid[i][j] && reversed {
 				// reset
-				fmt.Print("\033[0m")
+				output.WriteString("\033[0m")
 				reversed = false
 			}
 
 			if i == ant.y && j == ant.x {
-				fmt.Print(arrows[ant.d])
+				output.WriteString(arrows[ant.d])
 
 				continue
 			}
 
-			fmt.Print(" ")
+			output.WriteString(" ")
 		}
 
-		fmt.Println()
+		output.WriteString("\n")
 	}
+
+	fmt.Print(output.String())
 }
 
 func main() {
-	// Clear screen
-	fmt.Print("\033[2J")
-
 	grid := make(Grid, GRID_HEIGHT)
 	for i := range GRID_HEIGHT {
 		grid[i] = make([]bool, GRID_WIDTH)
@@ -98,10 +100,18 @@ func main() {
 
 	ant := Ant{x: GRID_WIDTH / 2, y: GRID_HEIGHT / 2, d: 2}
 
+	// Clear screen
+	fmt.Print("\033[2J")
+
 	for true {
+
 		printGrid(grid, &ant)
 		updateGrid(grid, &ant)
 
-		time.Sleep(300 * time.Millisecond)
+		if ant.x >= GRID_WIDTH || ant.x < 0 || ant.y >= GRID_HEIGHT || ant.y < 0 {
+			break
+		}
+
+		time.Sleep(50 * time.Millisecond)
 	}
 }
